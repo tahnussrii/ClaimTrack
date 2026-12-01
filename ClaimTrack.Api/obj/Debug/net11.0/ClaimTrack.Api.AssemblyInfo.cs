@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ClaimTrack.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+90cd9dd5d122969e243a6c287b06934e5f757d54")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0ad346c934edbc4054024558569962739483c03c")]
 [assembly: System.Reflection.AssemblyProductAttribute("ClaimTrack.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ClaimTrack.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

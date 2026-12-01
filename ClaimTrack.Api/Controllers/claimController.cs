@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ClaimTrack.Api.Models;
 using ClaimTrack.Api.Data;
+using ClaimTrack.Api.DTOs;
 
 namespace ClaimTrack.Api.Controllers
 {
@@ -64,5 +65,47 @@ namespace ClaimTrack.Api.Controllers
                 claim
             );
         }
+        // PUT: api/claim/1/status
+[HttpPut("{id}/status")]
+public async Task<IActionResult> UpdateClaimStatus(
+    int id,
+    UpdateClaimStatusRequest request)
+{
+    var allowedStatuses = new[]
+    {
+        "Submitted",
+        "Under Review",
+        "Additional Information Required",
+        "Approved",
+        "Rejected",
+        "Settled"
+    };
+
+    var newStatus = allowedStatuses.FirstOrDefault(
+        status => string.Equals(
+            status,
+            request.Status?.Trim(),
+            StringComparison.OrdinalIgnoreCase
+        )
+    );
+
+    if (newStatus == null)
+    {
+        return BadRequest("Invalid claim status.");
+    }
+
+    var claim = await _context.Claims.FindAsync(id);
+
+    if (claim == null)
+    {
+        return NotFound("Claim not found.");
+    }
+
+    claim.Status = newStatus;
+
+    await _context.SaveChangesAsync();
+
+    return Ok(claim);
+}
     }
 }
