@@ -44,74 +44,72 @@ namespace ClaimTrack.Api.Controllers
             return Ok(claim);
         }
 
-     
-[HttpPost]
-public async Task<IActionResult> CreateClaim(CreateClaimRequest request)
-{
-    // Validate required information.
-    if (string.IsNullOrWhiteSpace(request.ClaimantName))
-    {
-        return BadRequest("Claimant name is required.");
-    }
+        // POST: api/claim
+        [HttpPost]
+        public async Task<IActionResult> CreateClaim(CreateClaimRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.ClaimantName))
+            {
+                return BadRequest("Claimant name is required.");
+            }
 
-    if (string.IsNullOrWhiteSpace(request.ClaimantEmail))
-    {
-        return BadRequest("Claimant email is required.");
-    }
+            if (string.IsNullOrWhiteSpace(request.ClaimantEmail))
+            {
+                return BadRequest("Claimant email is required.");
+            }
 
-    if (string.IsNullOrWhiteSpace(request.IncidentDescription))
-    {
-        return BadRequest("Incident description is required.");
-    }
+            if (string.IsNullOrWhiteSpace(request.IncidentDescription))
+            {
+                return BadRequest("Incident description is required.");
+            }
 
-    if (string.IsNullOrWhiteSpace(request.Market))
-    {
-        return BadRequest("Market is required.");
-    }
+            if (string.IsNullOrWhiteSpace(request.Market))
+            {
+                return BadRequest("Market is required.");
+            }
 
-    if (request.ClaimedAmount <= 0)
-{
-    return BadRequest("Claimed amount must be greater than zero.");
-}
+            if (request.ClaimedAmount <= 0)
+            {
+                return BadRequest("Claimed amount must be greater than zero.");
+            }
 
-if (string.IsNullOrWhiteSpace(request.CurrencyCode))
-{
-    return BadRequest("Currency code is required.");
-}
+            if (string.IsNullOrWhiteSpace(request.CurrencyCode))
+            {
+                return BadRequest("Currency code is required.");
+            }
 
-    if (request.IncidentDate == default)
-    {
-        return BadRequest("Incident date is required.");
-    }
+            if (request.IncidentDate == default)
+            {
+                return BadRequest("Incident date is required.");
+            }
 
-    // Create a new claim using the submitted information.
-    var claim = new Claim
-    {
-        ClaimantName = request.ClaimantName.Trim(),
-        ClaimantEmail = request.ClaimantEmail.Trim(),
-        IncidentDescription = request.IncidentDescription.Trim(),
-        IncidentDate = request.IncidentDate,
-        Market = request.Market.Trim(),
-ClaimedAmount = request.ClaimedAmount,
-CurrencyCode = request.CurrencyCode.Trim().ToUpperInvariant(),
-        // Values controlled by the system.
-        ClaimNumber =
-            $"CLM-{DateTime.UtcNow.Year}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
-        Status = "Submitted",
-        CreatedAt = DateTime.UtcNow
-    };
+            var claim = new Claim
+            {
+                ClaimantName = request.ClaimantName.Trim(),
+                ClaimantEmail = request.ClaimantEmail.Trim(),
+                IncidentDescription = request.IncidentDescription.Trim(),
+                IncidentDate = request.IncidentDate,
+                Market = request.Market.Trim(),
+                ClaimedAmount = request.ClaimedAmount,
+                CurrencyCode = request.CurrencyCode.Trim().ToUpperInvariant(),
 
-    _context.Claims.Add(claim);
+                ClaimNumber =
+                    $"CLM-{DateTime.UtcNow.Year}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
 
-    await _context.SaveChangesAsync();
+                Status = "Submitted",
+                CreatedAt = DateTime.UtcNow
+            };
 
-    return CreatedAtAction(
-        nameof(GetClaimById),
-        new { id = claim.Id },
-        claim
-    );
-}
+            _context.Claims.Add(claim);
 
+            await _context.SaveChangesAsync();
+
+            return CreatedAtAction(
+                nameof(GetClaimById),
+                new { id = claim.Id },
+                claim
+            );
+        }
 
         // PUT: api/claim/1/status
         [HttpPut("{id}/status")]
@@ -162,7 +160,6 @@ CurrencyCode = request.CurrencyCode.Trim().ToUpperInvariant(),
             int id,
             AssignClaimRequest request)
         {
-            // Find the claim.
             var claim = await _context.Claims.FindAsync(id);
 
             if (claim == null)
@@ -170,7 +167,6 @@ CurrencyCode = request.CurrencyCode.Trim().ToUpperInvariant(),
                 return NotFound("Claim not found.");
             }
 
-            // Find the officer.
             var officer = await _context.ClaimsOfficers
                 .FindAsync(request.OfficerId);
 
@@ -179,29 +175,28 @@ CurrencyCode = request.CurrencyCode.Trim().ToUpperInvariant(),
                 return NotFound("Claims officer not found.");
             }
 
-            // Check whether the officer is active.
             if (!officer.IsActive)
             {
                 return BadRequest(
                     "Cannot assign a claim to an inactive officer.");
             }
-// Check whether the claim and officer belong to the same market.
-if (string.IsNullOrWhiteSpace(claim.Market) ||
-    string.IsNullOrWhiteSpace(officer.Market))
-{
-    return BadRequest(
-        "Both claim and officer must have a market assigned.");
-}
 
-if (!string.Equals(
-    claim.Market.Trim(),
-    officer.Market.Trim(),
-    StringComparison.OrdinalIgnoreCase))
-{
-    return BadRequest(
-        "Cannot assign a claim to an officer from a different market.");
-}
-            // Assign the officer to the claim.
+            if (string.IsNullOrWhiteSpace(claim.Market) ||
+                string.IsNullOrWhiteSpace(officer.Market))
+            {
+                return BadRequest(
+                    "Both claim and officer must have a market assigned.");
+            }
+
+            if (!string.Equals(
+                claim.Market.Trim(),
+                officer.Market.Trim(),
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest(
+                    "Cannot assign a claim to an officer from a different market.");
+            }
+
             claim.AssignedOfficerId = officer.Id;
 
             await _context.SaveChangesAsync();
@@ -241,18 +236,18 @@ if (!string.Equals(
                     Market = o.Market,
 
                     ActiveClaimsCount = o.Claims.Count(c =>
-    c.Status != "Settled" &&
-    c.Status != "Rejected"),
+                        c.Status != "Settled" &&
+                        c.Status != "Rejected"),
 
-SettledClaimsCount = o.Claims.Count(c =>
-    c.Status == "Settled"),
+                    SettledClaimsCount = o.Claims.Count(c =>
+                        c.Status == "Settled"),
 
-RejectedClaimsCount = o.Claims.Count(c =>
-    c.Status == "Rejected"),
+                    RejectedClaimsCount = o.Claims.Count(c =>
+                        c.Status == "Rejected"),
 
-ResolvedClaimsCount = o.Claims.Count(c =>
-    c.Status == "Settled" ||
-    c.Status == "Rejected")
+                    ResolvedClaimsCount = o.Claims.Count(c =>
+                        c.Status == "Settled" ||
+                        c.Status == "Rejected")
                 })
                 .OrderByDescending(o => o.ActiveClaimsCount)
                 .ToListAsync();
@@ -266,7 +261,6 @@ ResolvedClaimsCount = o.Claims.Count(c =>
             string claimNumber,
             string email)
         {
-            // Validate the search information.
             if (string.IsNullOrWhiteSpace(claimNumber) ||
                 string.IsNullOrWhiteSpace(email))
             {
@@ -274,22 +268,20 @@ ResolvedClaimsCount = o.Claims.Count(c =>
                     "Claim number and email are required.");
             }
 
-            // Find the claim using its claim number and claimant email.
             var claim = await _context.Claims
                 .FirstOrDefaultAsync(c =>
                     c.ClaimNumber == claimNumber.Trim() &&
                     c.ClaimantEmail == email.Trim());
 
-            // Return an error if the claim cannot be found.
             if (claim == null)
             {
                 return NotFound(
                     "Claim not found. Please check your claim number and email.");
             }
 
-            // Return only the information needed for claim tracking.
             var response = new ClaimTrackingResponse
             {
+                ClaimId = claim.Id,
                 ClaimNumber = claim.ClaimNumber,
                 Status = claim.Status,
                 IncidentDescription = claim.IncidentDescription,
@@ -305,14 +297,12 @@ ResolvedClaimsCount = o.Claims.Count(c =>
         [HttpGet("liability")]
         public async Task<IActionResult> GetLiabilityExposure()
         {
-            // Outstanding claims are claims not yet settled or rejected.
             var outstandingClaims = await _context.Claims
                 .Where(c =>
                     c.Status != "Settled" &&
                     c.Status != "Rejected")
                 .ToListAsync();
 
-            // Group outstanding exposure by currency.
             var exposureByCurrency = outstandingClaims
                 .GroupBy(c => string.IsNullOrWhiteSpace(c.CurrencyCode)
                     ? "Unknown"
@@ -325,7 +315,6 @@ ResolvedClaimsCount = o.Claims.Count(c =>
                 })
                 .ToList();
 
-            // Group outstanding exposure by market and currency.
             var exposureByMarket = outstandingClaims
                 .GroupBy(c => new
                 {
@@ -350,6 +339,5 @@ ResolvedClaimsCount = o.Claims.Count(c =>
                 ExposureByMarket = exposureByMarket
             });
         }
-
     }
 }
