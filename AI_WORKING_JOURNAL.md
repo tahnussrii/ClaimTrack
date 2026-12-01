@@ -138,3 +138,43 @@ Implemented claims officer management functionality to support claim assignment,
 - Tested retrieval of unassigned claims.
 - Tested officer workload calculation through Swagger.
 - Tested workload changes after updating a claim's status.
+
+### 7. Additional Information Management
+
+**Implemented:**
+- Created an `AdditionalInformation` entity to store information requests and claimant responses.
+- Added relationships between additional information requests, claims and claims officers.
+- Created DTOs for creating requests and submitting responses.
+- Implemented endpoints to create requests, retrieve requests by claim and submit claimant responses.
+- Automatically updates claim status to `Additional Information Required` when an officer requests information.
+- Automatically returns the claim to `Under Review` when a claimant submits a response.
+
+**AI assistance and decisions:**
+- Used AI to help design the entity relationships, DTOs and REST API endpoints.
+- Accepted the recommendation to keep request and response DTOs separate.
+- Accepted validation to check claim existence, officer existence, officer activity and empty messages.
+- Encountered a JSON circular reference caused by navigation properties between claims and claims officers. Fixed this by returning a response object containing only the required fields instead of serializing the full entity.
+- Reviewed and tested the endpoints using Swagger.
+
+**Testing:**
+- Verified creation and retrieval of additional information requests.
+- Verified claimant response submission and claim status updates.
+
+
+### 8. Claim Creation DTO and Validation
+
+**Implemented:**
+- Created `CreateClaimRequest` DTO to separate incoming API data from the database entity.
+- Updated the claim creation endpoint to accept the DTO instead of the complete `Claim` entity.
+- Added validation for claimant name, email, incident description, incident date and market.
+- Kept system-controlled fields (`ClaimNumber`, `Status`, `CreatedAt` and `AssignedOfficerId`) under backend control.
+
+**AI assistance and decisions:**
+- Used AI to understand why DTOs are useful for API design.
+- Accepted the recommendation to restrict claim creation input to fields required from the claimant.
+- Kept validation within the controller to maintain the existing simple backend structure rather than introducing additional layers.
+
+**Testing:**
+- Successfully created a claim using Swagger and received HTTP 201 Created.
+- Tested an empty claimant name and received HTTP 400 Bad Request.
+- Verified that the backend generates the claim number and initial status.

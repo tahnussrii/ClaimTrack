@@ -44,28 +44,63 @@ namespace ClaimTrack.Api.Controllers
             return Ok(claim);
         }
 
-        // POST: api/claim
-        [HttpPost]
-        public async Task<IActionResult> CreateClaim(Claim claim)
-        {
-            claim.Id = 0;
+     
+[HttpPost]
+public async Task<IActionResult> CreateClaim(CreateClaimRequest request)
+{
+    // Validate required information.
+    if (string.IsNullOrWhiteSpace(request.ClaimantName))
+    {
+        return BadRequest("Claimant name is required.");
+    }
 
-            claim.ClaimNumber =
-                $"CLM-{DateTime.UtcNow.Year}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+    if (string.IsNullOrWhiteSpace(request.ClaimantEmail))
+    {
+        return BadRequest("Claimant email is required.");
+    }
 
-            claim.Status = "Submitted";
-            claim.CreatedAt = DateTime.UtcNow;
+    if (string.IsNullOrWhiteSpace(request.IncidentDescription))
+    {
+        return BadRequest("Incident description is required.");
+    }
 
-            _context.Claims.Add(claim);
+    if (string.IsNullOrWhiteSpace(request.Market))
+    {
+        return BadRequest("Market is required.");
+    }
 
-            await _context.SaveChangesAsync();
+    if (request.IncidentDate == default)
+    {
+        return BadRequest("Incident date is required.");
+    }
 
-            return CreatedAtAction(
-                nameof(GetClaimById),
-                new { id = claim.Id },
-                claim
-            );
-        }
+    // Create a new claim using the submitted information.
+    var claim = new Claim
+    {
+        ClaimantName = request.ClaimantName.Trim(),
+        ClaimantEmail = request.ClaimantEmail.Trim(),
+        IncidentDescription = request.IncidentDescription.Trim(),
+        IncidentDate = request.IncidentDate,
+        Market = request.Market.Trim(),
+
+        // Values controlled by the system.
+        ClaimNumber =
+            $"CLM-{DateTime.UtcNow.Year}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
+        Status = "Submitted",
+        CreatedAt = DateTime.UtcNow
+    };
+
+    _context.Claims.Add(claim);
+
+    await _context.SaveChangesAsync();
+
+    return CreatedAtAction(
+        nameof(GetClaimById),
+        new { id = claim.Id },
+        claim
+    );
+}
+
 
         // PUT: api/claim/1/status
         [HttpPut("{id}/status")]
