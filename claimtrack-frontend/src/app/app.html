@@ -1,0 +1,664 @@
+
+<div class="app-container">
+
+  <!-- Header -->
+  <header class="navbar">
+    <div class="brand">
+      <h1>ClaimTrack</h1>
+      <span>Claims Management Platform</span>
+    </div>
+
+    <nav>
+      @if (currentPortal === 'home') {
+        <a href="#claimant" (click)="openClaimantPortal()">Claimant Portal</a>
+        <a href="#staff" (click)="openStaffPortal()">Staff Portal</a>
+      }
+
+      @if (currentPortal === 'claimant') {
+        <a href="#home" (click)="openClaimantPortal()">Home</a>
+        <a href="#submit" (click)="openClaimSubmission()">Submit a Claim</a>
+        <a href="#track" (click)="openClaimTracking()">Track a Claim</a>
+        <a href="#main" (click)="goHome()">Back to Portal Selection</a>
+      }
+
+      @if (currentPortal === 'staff') {
+        <a href="#dashboard" (click)="loadStaffDashboard()">Dashboard</a>
+        <a href="#home" (click)="goHome()">Back to Portal Selection</a>
+      }
+    </nav>
+  </header>
+
+  <!-- Main Landing Page -->
+  @if (currentPortal === 'home') {
+    <main class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">CLAIMS MANAGEMENT MADE SIMPLE</p>
+
+        <h2>Welcome to ClaimTrack</h2>
+
+        <p>
+          A simple and transparent platform for managing insurance claims.
+          Choose the portal that matches your role to get started.
+        </p>
+
+        <div class="portal-selection">
+
+          <article class="portal-card">
+            <h3>Claimant Portal</h3>
+            <p>
+              Submit a new motor or property claim, track your claim
+              progress and respond to requests for additional information.
+            </p>
+
+            <button
+              class="primary-button"
+              (click)="openClaimantPortal()">
+              Enter Claimant Portal
+            </button>
+          </article>
+
+          <article class="portal-card">
+            <h3>Claims Staff Portal</h3>
+            <p>
+              Review incoming claims, assign claims officers, manage
+              claim progress and monitor team workload and liability.
+            </p>
+
+            <button
+              class="secondary-button"
+              (click)="openStaffPortal()">
+              Enter Staff Portal
+            </button>
+          </article>
+
+        </div>
+      </div>
+    </main>
+  }
+
+  <!-- Claimant Portal Home -->
+  @if (currentPortal === 'claimant' && claimantPage === 'home') {
+    <main class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">CLAIMANT PORTAL</p>
+
+        <h2>How can we help you?</h2>
+
+        <p>
+          Manage your insurance claims conveniently through ClaimTrack.
+        </p>
+
+        <div class="hero-actions">
+          <button
+            class="primary-button"
+            (click)="openClaimSubmission()">
+            Submit a Claim
+          </button>
+
+          <button
+            class="secondary-button"
+            (click)="openClaimTracking()">
+            Track Your Claim
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <section class="features">
+      <article class="feature-card">
+        <h3>Submit a Claim</h3>
+        <p>Report a motor or property incident online.</p>
+      </article>
+
+      <article class="feature-card">
+        <h3>Track Your Claim</h3>
+        <p>Check the latest status of your submitted claim.</p>
+      </article>
+
+      <article class="feature-card">
+        <h3>Additional Information</h3>
+        <p>Respond to information requests from claims officers.</p>
+      </article>
+    </section>
+  }
+
+  <!-- Claim Submission Form -->
+  @if (currentPortal === 'claimant' && showClaimForm) {
+    <section class="claim-form-section">
+      <div class="claim-form-container">
+        <h2>Submit a New Claim</h2>
+        <p>Please provide the details of your incident below.</p>
+
+        <form (ngSubmit)="submitClaim()">
+
+          <label>Full Name</label>
+          <input
+            type="text"
+            name="claimantName"
+            [(ngModel)]="claimForm.claimantName"
+            required />
+
+          <label>Email Address</label>
+          <input
+            type="email"
+            name="claimantEmail"
+            [(ngModel)]="claimForm.claimantEmail"
+            required />
+
+          <label>Market</label>
+          <input
+            type="text"
+            name="market"
+            [(ngModel)]="claimForm.market"
+            required />
+
+          <label>Incident Date</label>
+          <input
+            type="date"
+            name="incidentDate"
+            [(ngModel)]="claimForm.incidentDate"
+            required />
+
+          <label>Incident Description</label>
+          <textarea
+            name="incidentDescription"
+            [(ngModel)]="claimForm.incidentDescription"
+            rows="4"
+            required></textarea>
+
+          <label>Claimed Amount</label>
+          <input
+            type="number"
+            name="claimedAmount"
+            [(ngModel)]="claimForm.claimedAmount"
+            min="0.01"
+            step="0.01"
+            required />
+
+          <label>Currency Code</label>
+          <input
+            type="text"
+            name="currencyCode"
+            [(ngModel)]="claimForm.currencyCode"
+            maxlength="3"
+            required />
+
+          <div class="form-actions">
+            <button type="submit" class="primary-button">
+              Submit Claim
+            </button>
+
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="openClaimantPortal()">
+              Cancel
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </section>
+  }
+
+  <!-- Claim Tracking Form -->
+  @if (currentPortal === 'claimant' && showTrackForm) {
+    <section class="claim-form-section">
+      <div class="claim-form-container">
+        <h2>Track Your Claim</h2>
+        <p>Enter your claim number and email address.</p>
+
+        <form (ngSubmit)="trackClaim()">
+
+          <label>Claim Number</label>
+          <input
+            type="text"
+            name="claimNumber"
+            [(ngModel)]="trackingForm.claimNumber"
+            required />
+
+          <label>Email Address</label>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="trackingForm.email"
+            required />
+
+          <div class="form-actions">
+            <button type="submit" class="primary-button">
+              Track Claim
+            </button>
+
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="openClaimantPortal()">
+              Cancel
+            </button>
+          </div>
+
+        </form>
+
+        @if (trackingResult) {
+          <div class="tracking-result">
+            <h3>Claim Details</h3>
+
+            <p><strong>Claim Number:</strong> {{ trackingResult.claimNumber }}</p>
+            <p><strong>Status:</strong> {{ trackingResult.status }}</p>
+            <p><strong>Market:</strong> {{ trackingResult.market }}</p>
+            <p><strong>Incident:</strong> {{ trackingResult.incidentDescription }}</p>
+          </div>
+
+          <div class="tracking-result">
+            <h3>Additional Information</h3>
+
+            @if (additionalInfoRequests.length === 0) {
+              <p>
+                There are currently no additional information requests
+                for this claim.
+              </p>
+            } @else {
+              @for (request of additionalInfoRequests; track request.id) {
+                <div class="information-request">
+                  <h4>Request from Claims Officer</h4>
+                  <p>{{ request.requestMessage }}</p>
+
+                  <p>
+                    <small>
+                      Requested on:
+                      {{ request.requestedAt | date:'medium' }}
+                    </small>
+                  </p>
+
+                  @if (request.responseMessage) {
+                    <div class="information-response">
+                      <h4>Your Submitted Response</h4>
+                      <p>{{ request.responseMessage }}</p>
+
+                      @if (request.respondedAt) {
+                        <p>
+                          <small>
+                            Submitted on:
+                            {{ request.respondedAt | date:'medium' }}
+                          </small>
+                        </p>
+                      }
+                    </div>
+                  } @else {
+                    <form
+                      (ngSubmit)="submitAdditionalInformationResponse(request.id)">
+
+                      <label>Your Response</label>
+
+                      <textarea
+                        [name]="'response-' + request.id"
+                        [(ngModel)]="claimantResponses[request.id]"
+                        rows="4"
+                        placeholder="Provide the additional information requested..."
+                        required></textarea>
+
+                      <button type="submit" class="primary-button">
+                        Submit Response
+                      </button>
+                    </form>
+                  }
+                </div>
+              }
+            }
+          </div>
+        }
+
+        @if (trackingError) {
+          <p class="tracking-error">{{ trackingError }}</p>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Staff Portal Dashboard -->
+  @if (currentPortal === 'staff' && showStaffDashboard) {
+    <main class="staff-dashboard">
+
+      <div class="dashboard-heading">
+        <div>
+          <p class="eyebrow">CLAIMS MANAGEMENT</p>
+          <h2>Staff Dashboard</h2>
+          <p>Monitor claims, officer workload and outstanding liability.</p>
+        </div>
+
+        <button
+          class="primary-button"
+          (click)="loadStaffDashboard()">
+          Refresh Dashboard
+        </button>
+      </div>
+
+      <!-- Summary Cards -->
+      <section class="dashboard-summary">
+        <article class="summary-card">
+          <p>Total Claims</p>
+          <h3>{{ claims.length }}</h3>
+        </article>
+
+        <article class="summary-card">
+          <p>Outstanding Claims</p>
+          <h3>{{ getOutstandingClaimsCount() }}</h3>
+        </article>
+
+        <article class="summary-card">
+          <p>Active Officers</p>
+          <h3>{{ getActiveOfficerCount() }}</h3>
+        </article>
+
+        <article class="summary-card">
+          <p>Unassigned Claims</p>
+          <h3>{{ getUnassignedClaimsCount() }}</h3>
+        </article>
+      </section>
+
+      <!-- Claims Management -->
+      <section class="dashboard-panel">
+        <h3>Claims Management</h3>
+        <p>Review incoming claims, assign officers and update claim statuses.</p>
+
+        @if (claims.length === 0) {
+          <p>No claims available.</p>
+        } @else {
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Claim Number</th>
+                  <th>Claimant</th>
+                  <th>Market</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Assigned Officer</th>
+                  <th>Request Additional Information</th>
+                  <th>Information History</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (claim of claims; track claim.id) {
+                  <tr>
+                    <td>{{ claim.claimNumber }}</td>
+
+                    <td>
+                      {{ claim.claimantName }}
+                      <br />
+                      <small>{{ claim.claimantEmail }}</small>
+                    </td>
+
+                    <td>{{ claim.market }}</td>
+
+                    <td>{{ claim.currencyCode }} {{ claim.claimedAmount }}</td>
+
+                    <td>
+                      <select
+                        [ngModel]="claim.status"
+                        (ngModelChange)="updateStatus(claim.id, $event)"
+                        [name]="'status-' + claim.id">
+
+                        <option value="Submitted">Submitted</option>
+                        <option value="Under Review">Under Review</option>
+                        <option value="Additional Information Required">
+                          Additional Information Required
+                        </option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="Settled">Settled</option>
+                      </select>
+                    </td>
+
+                    <td>
+                      @if (claim.assignedOfficerId == null) {
+                        <select
+                          [ngModel]="''"
+                          (ngModelChange)="assignClaim(claim.id, +$event)"
+                          [name]="'officer-' + claim.id">
+
+                          <option value="">Assign officer</option>
+
+                          @for (officer of officers; track officer.id) {
+                            @if (
+                              officer.isActive &&
+                              officer.market.toLowerCase() === claim.market.toLowerCase()
+                            ) {
+                              <option [value]="officer.id">
+                                {{ officer.name }}
+                              </option>
+                            }
+                          }
+                        </select>
+                      } @else {
+                        Officer ID: {{ claim.assignedOfficerId }}
+                      }
+                    </td>
+
+                    <td>
+                      @if (claim.assignedOfficerId != null) {
+                        <textarea
+                          [name]="'additional-info-' + claim.id"
+                          [(ngModel)]="additionalInfoMessages[claim.id]"
+                          rows="3"
+                          placeholder="Describe the information needed...">
+                        </textarea>
+
+                        <button
+                          type="button"
+                          class="primary-button"
+                          (click)="requestAdditionalInformation(
+                            claim.id,
+                            claim.assignedOfficerId
+                          )">
+                          Send Request
+                        </button>
+                      } @else {
+                        <small>Assign an officer first.</small>
+                      }
+                    </td>
+
+                    <!-- Additional Information History -->
+                    <td>
+                      <button
+                        type="button"
+                        class="secondary-button"
+                        (click)="loadStaffInformationRequests(claim.id)">
+                        @if (expandedClaimId === claim.id) {
+                          Hide History
+                        } @else {
+                          View History
+                        }
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Expanded Information History -->
+                  @if (expandedClaimId === claim.id) {
+                    <tr>
+                      <td colspan="8">
+                        <div class="information-request">
+                          <h4>
+                            Additional Information History -
+                            {{ claim.claimNumber }}
+                          </h4>
+
+                          @if (
+                            staffInformationRequests[claim.id] === undefined
+                          ) {
+                            <p>Loading information history...</p>
+                          } @else if (
+                            staffInformationRequests[claim.id].length === 0
+                          ) {
+                            <p>
+                              No additional information requests have been
+                              made for this claim.
+                            </p>
+                          } @else {
+                            @for (
+                              request of staffInformationRequests[claim.id];
+                              track request.id
+                            ) {
+                              <div class="information-request">
+                                <h4>Officer's Request</h4>
+
+                                <p>{{ request.requestMessage }}</p>
+
+                                <p>
+                                  <small>
+                                    Requested on:
+                                    {{ request.requestedAt | date:'medium' }}
+                                  </small>
+                                </p>
+
+                                @if (request.responseMessage) {
+                                  <div class="information-response">
+                                    <h4>Claimant's Response</h4>
+
+                                    <p>{{ request.responseMessage }}</p>
+
+                                    @if (request.respondedAt) {
+                                      <p>
+                                        <small>
+                                          Responded on:
+                                          {{ request.respondedAt | date:'medium' }}
+                                        </small>
+                                      </p>
+                                    }
+                                  </div>
+                                } @else {
+                                  <p>
+                                    <strong>Response status:</strong>
+                                    Awaiting claimant response
+                                  </p>
+                                }
+                              </div>
+                            }
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <!-- Officer Workload -->
+      <section class="dashboard-panel">
+        <h3>Claims Officer Workload</h3>
+
+        @if (workload.length === 0) {
+          <p>No officer workload data available.</p>
+        } @else {
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Officer</th>
+                  <th>Market</th>
+                  <th>Active Claims</th>
+                  <th>Settled</th>
+                  <th>Rejected</th>
+                  <th>Resolved</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (officer of workload; track officer.officerId) {
+                  <tr>
+                    <td>{{ officer.officerName }}</td>
+                    <td>{{ officer.market }}</td>
+                    <td>{{ officer.activeClaimsCount }}</td>
+                    <td>{{ officer.settledClaimsCount }}</td>
+                    <td>{{ officer.rejectedClaimsCount }}</td>
+                    <td>{{ officer.resolvedClaimsCount }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <!-- Liability Exposure -->
+      <section class="dashboard-panel">
+        <h3>Outstanding Liability Exposure</h3>
+
+        @if (liability) {
+          <p>
+            <strong>Outstanding Claims:</strong>
+            {{ liability.outstandingClaimsCount }}
+          </p>
+
+          <h4>Exposure by Currency</h4>
+
+          @if (liability.exposureByCurrency.length === 0) {
+            <p>No outstanding liability exposure.</p>
+          } @else {
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Currency</th>
+                    <th>Total Claimed Amount</th>
+                    <th>Claims Count</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (item of liability.exposureByCurrency; track item.currencyCode) {
+                    <tr>
+                      <td>{{ item.currencyCode }}</td>
+                      <td>{{ item.totalClaimedAmount }}</td>
+                      <td>{{ item.claimsCount }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
+          <h4>Exposure by Market</h4>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Market</th>
+                  <th>Currency</th>
+                  <th>Total Claimed Amount</th>
+                  <th>Claims Count</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (item of liability.exposureByMarket; track $index) {
+                  <tr>
+                    <td>{{ item.market }}</td>
+                    <td>{{ item.currencyCode }}</td>
+                    <td>{{ item.totalClaimedAmount }}</td>
+                    <td>{{ item.claimsCount }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p>Liability information is not available.</p>
+        }
+      </section>
+
+    </main>
+  }
+
+  <footer>
+    <p>ClaimTrack | Claims Management Platform</p>
+  </footer>
+
+</div>
+
+<router-outlet />

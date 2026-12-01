@@ -1,0 +1,50 @@
+
+# ===================================
+# .NET / C# Build Files
+# ===================================
+**/bin/
+**/obj/
+*.user
+*.suo
+*.cache
+
+# ===================================
+# SQLite Database Files
+# ===================================
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# ===================================
+# Environment and Secret Files
+# ===================================
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# User-specific IDE files
+.vs/
+.vscode/
+
+# ===================================
+# Logs
+# ===================================
+*.log
+
+# ===================================
+# Node.js / Angular (for future use)
+# ===================================
+node_modules/
+dist/
+.angular/
+coverage/
+
+# ===================================
+# Operating System Files
+# ===================================
+.DS_Store
+Thumbs.db
+desktop.ini
