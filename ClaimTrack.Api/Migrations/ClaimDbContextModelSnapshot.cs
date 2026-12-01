@@ -15,7 +15,7 @@ partial class ClaimDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201063609_InitialCreate";
+    public override string LastMigrationId => "20261201070201_AddClaimsOfficerAssignment";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,9 @@ partial class ClaimDbContextModelSnapshot : ModelSnapshot
             {
                 b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("AssignedOfficerId")
                     .HasColumnType("INTEGER");
 
                 b.Property<string>("ClaimNumber")
@@ -50,13 +53,60 @@ partial class ClaimDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("TEXT");
 
+                b.Property<string>("Market")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("Status")
                     .IsRequired()
                     .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 
+                b.HasIndex("AssignedOfficerId");
+
                 b.ToTable("Claims");
+            });
+
+        modelBuilder.Entity("ClaimTrack.Api.Models.ClaimsOfficer", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Market")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("ClaimsOfficers");
+            });
+
+        modelBuilder.Entity("ClaimTrack.Api.Models.Claim", b =>
+            {
+                b.HasOne("ClaimTrack.Api.Models.ClaimsOfficer", "AssignedOfficer")
+                    .WithMany("Claims")
+                    .HasForeignKey("AssignedOfficerId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("AssignedOfficer");
+            });
+
+        modelBuilder.Entity("ClaimTrack.Api.Models.ClaimsOfficer", b =>
+            {
+                b.Navigation("Claims");
             });
 #pragma warning restore 612, 618
     }

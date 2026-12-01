@@ -1,4 +1,3 @@
-
 namespace ClaimTrack.Api.Models
 {
     public class Claim
@@ -18,5 +17,11 @@ namespace ClaimTrack.Api.Models
         public string Status { get; set; } = "Submitted";
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public string Market { get; set; } = string.Empty;
+
+        public int? AssignedOfficerId { get; set; }
+
+        public ClaimsOfficer? AssignedOfficer { get; set; }
     }
 }

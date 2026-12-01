@@ -49,6 +49,7 @@ namespace ClaimTrack.Api.Controllers
         public async Task<IActionResult> CreateClaim(Claim claim)
         {
             claim.Id = 0;
+
             claim.ClaimNumber =
                 $"CLM-{DateTime.UtcNow.Year}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
 
@@ -65,47 +66,127 @@ namespace ClaimTrack.Api.Controllers
                 claim
             );
         }
+
         // PUT: api/claim/1/status
-[HttpPut("{id}/status")]
-public async Task<IActionResult> UpdateClaimStatus(
-    int id,
-    UpdateClaimStatusRequest request)
-{
-    var allowedStatuses = new[]
-    {
-        "Submitted",
-        "Under Review",
-        "Additional Information Required",
-        "Approved",
-        "Rejected",
-        "Settled"
-    };
+        [HttpPut("{id}/status")]
+        public async Task<IActionResult> UpdateClaimStatus(
+            int id,
+            UpdateClaimStatusRequest request)
+        {
+            var allowedStatuses = new[]
+            {
+                "Submitted",
+                "Under Review",
+                "Additional Information Required",
+                "Approved",
+                "Rejected",
+                "Settled"
+            };
 
-    var newStatus = allowedStatuses.FirstOrDefault(
-        status => string.Equals(
-            status,
-            request.Status?.Trim(),
-            StringComparison.OrdinalIgnoreCase
-        )
-    );
+            var newStatus = allowedStatuses.FirstOrDefault(
+                status => string.Equals(
+                    status,
+                    request.Status?.Trim(),
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
 
-    if (newStatus == null)
-    {
-        return BadRequest("Invalid claim status.");
-    }
+            if (newStatus == null)
+            {
+                return BadRequest("Invalid claim status.");
+            }
 
-    var claim = await _context.Claims.FindAsync(id);
+            var claim = await _context.Claims.FindAsync(id);
 
-    if (claim == null)
-    {
-        return NotFound("Claim not found.");
-    }
+            if (claim == null)
+            {
+                return NotFound("Claim not found.");
+            }
 
-    claim.Status = newStatus;
+            claim.Status = newStatus;
 
-    await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
 
-    return Ok(claim);
-}
+            return Ok(claim);
+        }
+
+        // PUT: api/claim/1/assign
+        [HttpPut("{id}/assign")]
+        public async Task<IActionResult> AssignClaim(
+            int id,
+            AssignClaimRequest request)
+        {
+            // Find the claim.
+            var claim = await _context.Claims.FindAsync(id);
+
+            if (claim == null)
+            {
+                return NotFound("Claim not found.");
+            }
+
+            // Find the officer.
+            var officer = await _context.ClaimsOfficers
+                .FindAsync(request.OfficerId);
+
+            if (officer == null)
+            {
+                return NotFound("Claims officer not found.");
+            }
+
+            // Check whether the officer is active.
+            if (!officer.IsActive)
+            {
+                return BadRequest(
+                    "Cannot assign a claim to an inactive officer.");
+            }
+
+            // Assign the officer to the claim.
+            claim.AssignedOfficerId = officer.Id;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                Message = "Claim successfully assigned.",
+                ClaimId = claim.Id,
+                ClaimNumber = claim.ClaimNumber,
+                AssignedOfficerId = officer.Id,
+                AssignedOfficerName = officer.Name
+            });
+        }
+
+        // GET: api/claim/unassigned
+        [HttpGet("unassigned")]
+        public async Task<IActionResult> GetUnassignedClaims()
+        {
+            var claims = await _context.Claims
+                .Where(c => c.AssignedOfficerId == null)
+                .OrderBy(c => c.CreatedAt)
+                .ToListAsync();
+
+            return Ok(claims);
+        }
+
+        // GET: api/claim/workload
+        [HttpGet("workload")]
+        public async Task<IActionResult> GetOfficerWorkload()
+        {
+            var workload = await _context.ClaimsOfficers
+                .Where(o => o.IsActive)
+                .Select(o => new
+                {
+                    OfficerId = o.Id,
+                    OfficerName = o.Name,
+                    Market = o.Market,
+
+                    ActiveClaimsCount = o.Claims.Count(c =>
+                        c.Status != "Settled" &&
+                        c.Status != "Rejected")
+                })
+                .OrderByDescending(o => o.ActiveClaimsCount)
+                .ToListAsync();
+
+            return Ok(workload);
+        }
     }
 }
