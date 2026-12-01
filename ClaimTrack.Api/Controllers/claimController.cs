@@ -238,5 +238,47 @@ if (!string.Equals(
 
             return Ok(workload);
         }
+
+        // GET: api/claim/track
+        [HttpGet("track")]
+        public async Task<IActionResult> TrackClaim(
+            string claimNumber,
+            string email)
+        {
+            // Validate the search information.
+            if (string.IsNullOrWhiteSpace(claimNumber) ||
+                string.IsNullOrWhiteSpace(email))
+            {
+                return BadRequest(
+                    "Claim number and email are required.");
+            }
+
+            // Find the claim using its claim number and claimant email.
+            var claim = await _context.Claims
+                .FirstOrDefaultAsync(c =>
+                    c.ClaimNumber == claimNumber.Trim() &&
+                    c.ClaimantEmail == email.Trim());
+
+            // Return an error if the claim cannot be found.
+            if (claim == null)
+            {
+                return NotFound(
+                    "Claim not found. Please check your claim number and email.");
+            }
+
+            // Return only the information needed for claim tracking.
+            var response = new ClaimTrackingResponse
+            {
+                ClaimNumber = claim.ClaimNumber,
+                Status = claim.Status,
+                IncidentDescription = claim.IncidentDescription,
+                IncidentDate = claim.IncidentDate,
+                CreatedAt = claim.CreatedAt,
+                Market = claim.Market
+            };
+
+            return Ok(response);
+        }
+
     }
 }

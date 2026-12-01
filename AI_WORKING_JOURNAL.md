@@ -198,3 +198,25 @@ Implemented claims officer management functionality to support claim assignment,
 - Tested assigning the Malaysia claim to the Singapore officer and received HTTP 400 Bad Request.
 - Tested assigning the same claim to a Malaysia officer and received HTTP 200 OK.
 - Confirmed that valid assignments work and cross-market assignments are rejected.
+
+
+### 10. Claimant Claim Tracking
+
+**Implemented:**
+- Created `ClaimTrackingResponse` DTO to define the information returned to claimants.
+- Added `GET /api/Claim/track` endpoint.
+- Allowed claimants to search using their claim number and email address.
+- Added validation for missing search information.
+- Returned HTTP 404 when no matching claim is found.
+- Returned only relevant claim tracking information instead of the complete database entity.
+
+**AI assistance and decisions:**
+- Used AI to identify a way for claimants to track claims without needing an internal database ID.
+- Accepted the recommendation to use both claim number and email for the lookup.
+- Used a separate response DTO to avoid exposing unnecessary internal information.
+- Kept this as a basic lookup mechanism rather than introducing a full authentication system, which was outside the current implementation scope.
+
+**Testing:**
+- Successfully retrieved a claim using the correct claim number and email (HTTP 200 OK).
+- Tested an incorrect email and received HTTP 404 Not Found.
+- Confirmed that the endpoint returns the expected tracking information.
