@@ -174,7 +174,22 @@ public async Task<IActionResult> CreateClaim(CreateClaimRequest request)
                 return BadRequest(
                     "Cannot assign a claim to an inactive officer.");
             }
+// Check whether the claim and officer belong to the same market.
+if (string.IsNullOrWhiteSpace(claim.Market) ||
+    string.IsNullOrWhiteSpace(officer.Market))
+{
+    return BadRequest(
+        "Both claim and officer must have a market assigned.");
+}
 
+if (!string.Equals(
+    claim.Market.Trim(),
+    officer.Market.Trim(),
+    StringComparison.OrdinalIgnoreCase))
+{
+    return BadRequest(
+        "Cannot assign a claim to an officer from a different market.");
+}
             // Assign the officer to the claim.
             claim.AssignedOfficerId = officer.Id;
 

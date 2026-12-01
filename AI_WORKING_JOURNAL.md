@@ -178,3 +178,23 @@ Implemented claims officer management functionality to support claim assignment,
 - Successfully created a claim using Swagger and received HTTP 201 Created.
 - Tested an empty claimant name and received HTTP 400 Bad Request.
 - Verified that the backend generates the claim number and initial status.
+
+### 9. Market-Based Claim Assignment
+
+**Implemented:**
+- Added market validation to the claim assignment endpoint.
+- Prevented assignments when the claim and claims officer belong to different markets.
+- Added validation for missing market information.
+- Used case-insensitive comparison to avoid mismatches caused by differences in letter casing or surrounding spaces.
+
+**AI assistance and decisions:**
+- Used AI to identify the need for market-based assignment because the assessment requires support for six markets.
+- Accepted the recommendation to compare the claim's market with the assigned officer's market.
+- Avoided hard-coding individual market names because the assessment does not specify all six markets.
+
+**Testing:**
+- Created a Singapore test officer.
+- Created a Malaysia test claim.
+- Tested assigning the Malaysia claim to the Singapore officer and received HTTP 400 Bad Request.
+- Tested assigning the same claim to a Malaysia officer and received HTTP 200 OK.
+- Confirmed that valid assignments work and cross-market assignments are rejected.
