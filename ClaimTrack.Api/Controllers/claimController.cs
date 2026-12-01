@@ -69,6 +69,16 @@ public async Task<IActionResult> CreateClaim(CreateClaimRequest request)
         return BadRequest("Market is required.");
     }
 
+    if (request.ClaimedAmount <= 0)
+{
+    return BadRequest("Claimed amount must be greater than zero.");
+}
+
+if (string.IsNullOrWhiteSpace(request.CurrencyCode))
+{
+    return BadRequest("Currency code is required.");
+}
+
     if (request.IncidentDate == default)
     {
         return BadRequest("Incident date is required.");
@@ -82,7 +92,8 @@ public async Task<IActionResult> CreateClaim(CreateClaimRequest request)
         IncidentDescription = request.IncidentDescription.Trim(),
         IncidentDate = request.IncidentDate,
         Market = request.Market.Trim(),
-
+ClaimedAmount = request.ClaimedAmount,
+CurrencyCode = request.CurrencyCode.Trim().ToUpperInvariant(),
         // Values controlled by the system.
         ClaimNumber =
             $"CLM-{DateTime.UtcNow.Year}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
@@ -230,8 +241,18 @@ if (!string.Equals(
                     Market = o.Market,
 
                     ActiveClaimsCount = o.Claims.Count(c =>
-                        c.Status != "Settled" &&
-                        c.Status != "Rejected")
+    c.Status != "Settled" &&
+    c.Status != "Rejected"),
+
+SettledClaimsCount = o.Claims.Count(c =>
+    c.Status == "Settled"),
+
+RejectedClaimsCount = o.Claims.Count(c =>
+    c.Status == "Rejected"),
+
+ResolvedClaimsCount = o.Claims.Count(c =>
+    c.Status == "Settled" ||
+    c.Status == "Rejected")
                 })
                 .OrderByDescending(o => o.ActiveClaimsCount)
                 .ToListAsync();
@@ -278,6 +299,56 @@ if (!string.Equals(
             };
 
             return Ok(response);
+        }
+
+        // GET: api/claim/liability
+        [HttpGet("liability")]
+        public async Task<IActionResult> GetLiabilityExposure()
+        {
+            // Outstanding claims are claims not yet settled or rejected.
+            var outstandingClaims = await _context.Claims
+                .Where(c =>
+                    c.Status != "Settled" &&
+                    c.Status != "Rejected")
+                .ToListAsync();
+
+            // Group outstanding exposure by currency.
+            var exposureByCurrency = outstandingClaims
+                .GroupBy(c => string.IsNullOrWhiteSpace(c.CurrencyCode)
+                    ? "Unknown"
+                    : c.CurrencyCode.Trim().ToUpperInvariant())
+                .Select(g => new
+                {
+                    CurrencyCode = g.Key,
+                    TotalClaimedAmount = g.Sum(c => c.ClaimedAmount),
+                    ClaimsCount = g.Count()
+                })
+                .ToList();
+
+            // Group outstanding exposure by market and currency.
+            var exposureByMarket = outstandingClaims
+                .GroupBy(c => new
+                {
+                    c.Market,
+                    CurrencyCode = string.IsNullOrWhiteSpace(c.CurrencyCode)
+                        ? "Unknown"
+                        : c.CurrencyCode.Trim().ToUpperInvariant()
+                })
+                .Select(g => new
+                {
+                    Market = g.Key.Market,
+                    CurrencyCode = g.Key.CurrencyCode,
+                    TotalClaimedAmount = g.Sum(c => c.ClaimedAmount),
+                    ClaimsCount = g.Count()
+                })
+                .ToList();
+
+            return Ok(new
+            {
+                OutstandingClaimsCount = outstandingClaims.Count,
+                ExposureByCurrency = exposureByCurrency,
+                ExposureByMarket = exposureByMarket
+            });
         }
 
     }

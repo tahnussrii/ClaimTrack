@@ -12,5 +12,11 @@ namespace ClaimTrack.Api.DTOs
         public DateTime IncidentDate { get; set; }
 
         public string Market { get; set; } = string.Empty;
+
+        // Amount requested by the claimant.
+public decimal ClaimedAmount { get; set; }
+
+// Currency used for the claimed amount
+public string CurrencyCode { get; set; } = string.Empty;
     }
 }

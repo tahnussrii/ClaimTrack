@@ -220,3 +220,28 @@ Implemented claims officer management functionality to support claim assignment,
 - Successfully retrieved a claim using the correct claim number and email (HTTP 200 OK).
 - Tested an incorrect email and received HTTP 404 Not Found.
 - Confirmed that the endpoint returns the expected tracking information.
+
+
+## 11. Liability Exposure and Team Performance
+
+**What I asked AI to help with:**
+- Implement a manager-facing view of outstanding claims and potential liability exposure.
+- Extend the claims officer workload endpoint to include basic performance information.
+
+**What I accepted:**
+- Added `ClaimedAmount` and `CurrencyCode` to the Claim entity and claim creation request.
+- Added validation to ensure the claimed amount is greater than zero and the currency code is provided.
+- Created the `GET /api/Claim/liability` endpoint to show outstanding claim counts and claimed amounts grouped by currency and market.
+- Extended `GET /api/Claim/workload` to include active, settled, rejected, and resolved claim counts for each active officer.
+
+**Design decisions and reasoning:**
+- Claims with `Settled` or `Rejected` statuses are treated as no longer outstanding.
+- Claimed amounts are used as an estimate of potential exposure, not confirmed payouts.
+- Exposure is grouped by currency because amounts in different currencies should not be added together without exchange-rate conversion.
+- Resolved claim counts provide a simple performance indicator without introducing unsupported or complicated KPIs.
+
+**What I tested:**
+- Created a claim containing financial information.
+- Tested the liability exposure endpoint.
+- Built and tested the updated officer workload endpoint.
+

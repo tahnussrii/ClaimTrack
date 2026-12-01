@@ -20,6 +20,11 @@ namespace ClaimTrack.Api.Models
 
         public string Market { get; set; } = string.Empty;
 
+        // Amount requested by the claimant.
+public decimal ClaimedAmount { get; set; }
+
+// Currency of the claimed amount.
+public string CurrencyCode { get; set; } = string.Empty;
         public int? AssignedOfficerId { get; set; }
 
         public ClaimsOfficer? AssignedOfficer { get; set; }
