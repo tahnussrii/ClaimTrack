@@ -15,12 +15,46 @@ partial class ClaimDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201070201_AddClaimsOfficerAssignment";
+    public override string LastMigrationId => "20261201072820_AddAdditionalInformation";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+
+        modelBuilder.Entity("ClaimTrack.Api.Models.AdditionalInformation", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("ClaimId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("RequestMessage")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("RequestedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("RequestedByOfficerId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime?>("RespondedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ResponseMessage")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ClaimId");
+
+                b.HasIndex("RequestedByOfficerId");
+
+                b.ToTable("AdditionalInformationRequests");
+            });
 
         modelBuilder.Entity("ClaimTrack.Api.Models.Claim", b =>
             {
@@ -92,6 +126,25 @@ partial class ClaimDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("ClaimsOfficers");
+            });
+
+        modelBuilder.Entity("ClaimTrack.Api.Models.AdditionalInformation", b =>
+            {
+                b.HasOne("ClaimTrack.Api.Models.Claim", "Claim")
+                    .WithMany()
+                    .HasForeignKey("ClaimId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("ClaimTrack.Api.Models.ClaimsOfficer", "RequestedByOfficer")
+                    .WithMany()
+                    .HasForeignKey("RequestedByOfficerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Claim");
+
+                b.Navigation("RequestedByOfficer");
             });
 
         modelBuilder.Entity("ClaimTrack.Api.Models.Claim", b =>
