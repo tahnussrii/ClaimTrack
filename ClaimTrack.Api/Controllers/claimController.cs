@@ -1,6 +1,8 @@
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using ClaimTrack.Api.Models;
+using ClaimTrack.Api.Data;
 
 namespace ClaimTrack.Api.Controllers
 {
@@ -8,20 +10,30 @@ namespace ClaimTrack.Api.Controllers
     [Route("api/[controller]")]
     public class ClaimController : ControllerBase
     {
-        private static readonly List<Claim> claims = new List<Claim>();
+        private readonly ClaimDbContext _context;
+
+        public ClaimController(ClaimDbContext context)
+        {
+            _context = context;
+        }
 
         // GET: api/claim
         [HttpGet]
-        public IActionResult GetAllClaims()
+        public async Task<IActionResult> GetAllClaims()
         {
+            var claims = await _context.Claims
+                .OrderByDescending(c => c.CreatedAt)
+                .ToListAsync();
+
             return Ok(claims);
         }
 
         // GET: api/claim/1
         [HttpGet("{id}")]
-        public IActionResult GetClaimById(int id)
+        public async Task<IActionResult> GetClaimById(int id)
         {
-            var claim = claims.FirstOrDefault(c => c.Id == id);
+            var claim = await _context.Claims
+                .FirstOrDefaultAsync(c => c.Id == id);
 
             if (claim == null)
             {
@@ -33,14 +45,18 @@ namespace ClaimTrack.Api.Controllers
 
         // POST: api/claim
         [HttpPost]
-        public IActionResult CreateClaim(Claim claim)
+        public async Task<IActionResult> CreateClaim(Claim claim)
         {
-            claim.Id = claims.Count + 1;
-            claim.ClaimNumber = $"CLM-{DateTime.UtcNow.Year}-{claim.Id:D4}";
+            claim.Id = 0;
+            claim.ClaimNumber =
+                $"CLM-{DateTime.UtcNow.Year}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+
             claim.Status = "Submitted";
             claim.CreatedAt = DateTime.UtcNow;
 
-            claims.Add(claim);
+            _context.Claims.Add(claim);
+
+            await _context.SaveChangesAsync();
 
             return CreatedAtAction(
                 nameof(GetClaimById),

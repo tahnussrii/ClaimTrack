@@ -1,10 +1,20 @@
 
+using Microsoft.EntityFrameworkCore;
+using ClaimTrack.Api.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
 
-// Add Swagger services.
+// Configure SQLite database.
+builder.Services.AddDbContext<ClaimDbContext>(options =>
+    options.UseSqlite(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    )
+);
+
+// Configure Swagger.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
